@@ -2,8 +2,8 @@
 -- Paste the whole file into the Supabase SQL editor (or run `supabase db query --linked -f supabase/schema.sql`).
 -- It is safe to run again: every statement creates what's missing and leaves data alone.
 --
--- Every table has row level security on and no policies, so only the server (the secret key, in the app and the
--- studio-brain edge function) can read or write. Nothing is reachable with the publishable key.
+-- Every table has row level security on and no policies, so only the server (the service_role key, in the app and
+-- the studio-brain edge function) can read or write. Nothing is reachable with the publishable key.
 
 -- gen_random_uuid() is built into Postgres 13 and later (every Supabase project).
 

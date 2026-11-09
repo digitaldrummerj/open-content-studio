@@ -36,6 +36,8 @@ const row = {
   invite_hash: createHash("sha256").update(token).digest("hex"),
   invite_expires: new Date(Date.now() + 7 * 864e5).toISOString(),
 };
+// The legacy service_role JWT goes in both headers. A newer sb_secret_ key goes in apikey only: the database takes it
+// that way (Storage doesn't, which is why the setup asks for the legacy key).
 const headers = { apikey: key, "content-type": "application/json", prefer: "resolution=merge-duplicates,return=minimal", ...(key.startsWith("sb_") ? {} : { authorization: `Bearer ${key}` }) };
 const r = await fetch(`${url}/rest/v1/studio_users?on_conflict=email`, { method: "POST", headers, body: JSON.stringify(row) });
 if (!r.ok) fail(`Supabase said ${r.status}: ${(await r.text()).slice(0, 300)}`);

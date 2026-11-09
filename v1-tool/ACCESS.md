@@ -21,7 +21,7 @@ setup tells you where to paste each one; it never asks you to paste a key to Cla
 | Setting | Where it comes from | Where it goes | Notes |
 |---|---|---|---|
 | `SUPABASE_URL` | Supabase > Project Settings > API (or Data API): Project URL | Vercel, `app/.env.local` | Not secret. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase > Project Settings > API Keys: the **secret** key (`sb_secret_...`), or the legacy `service_role` key | Vercel, `app/.env.local` | Full access to your database. Never the publishable or anon key (the app refuses it). |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase > Project Settings > API Keys > the **Legacy API keys** tab: the `service_role` key (a long key starting `eyJ`) | Vercel, `app/.env.local` | Full access to your database. Not the newer secret key (`sb_secret_...`): Supabase Storage refuses it, so every upload fails. Never the publishable or anon key (the app refuses it). |
 | `ANTHROPIC_API_KEY` | console.anthropic.com > API Keys > Create key | Vercel | Set a monthly spend limit in the console. |
 | `BRAIN_MCP_URL` | `https://<project-ref>.supabase.co/functions/v1/studio-brain/mcp` (or your own brain's address) | Vercel | Not secret. |
 | `BRAIN_MCP_TOKEN` | You make it: a long random string (`openssl rand -hex 32`) | Supabase function secret `STUDIO_BRAIN_TOKENS` **and** Vercel `BRAIN_MCP_TOKEN` | The same value in both places. Add more tokens to `STUDIO_BRAIN_TOKENS` (comma separated) for other places you connect. |
@@ -43,7 +43,7 @@ setup tells you where to paste each one; it never asks you to paste a key to Cla
 
 | Endpoint | Used by | For |
 |---|---|---|
-| `https://<ref>.supabase.co/rest/v1`, `/storage/v1` | the app, the scripts | Database and files (secret key) |
+| `https://<ref>.supabase.co/rest/v1`, `/storage/v1` | the app, the scripts | Database and files (`service_role` key) |
 | `https://<ref>.supabase.co/functions/v1/studio-brain/mcp` | Claude, from the app and the cloud machines | The brain (bearer token) |
 | `https://api.anthropic.com` | the app, the cloud machines | Claude |
 | Vercel Sandbox | the app | Cloud machines for reels, carousels, episodes, thumbnails, transcription |

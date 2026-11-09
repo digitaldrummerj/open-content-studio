@@ -29,6 +29,9 @@ const url = String(process.env.SUPABASE_URL ?? "").replace(/\s+/g, "").replace(/
 const key = String(process.env.SUPABASE_SERVICE_ROLE_KEY ?? "").replace(/\s+/g, "");
 if (!url || !key) fail("Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY first (in app/.env.local or the environment).");
 if (!/^https?:\/\//.test(url)) fail("SUPABASE_URL should look like https://<project>.supabase.co");
+// Storage only takes the legacy service_role JWT. A newer sb_secret_ key gets a 400 ("headers must have required
+// property 'authorization'") in apikey alone and a 403 ("Invalid Compact JWS") as a bearer token.
+if (key.startsWith("sb_")) fail("SUPABASE_SERVICE_ROLE_KEY is a new sb_ key, and Supabase Storage refuses those. Use the legacy service_role key (Project Settings > API Keys > Legacy API keys).");
 
 const args = process.argv.slice(2);
 let files;
@@ -43,8 +46,7 @@ for (const f of files) {
   if (!NAMES.some((n) => path.basename(f).includes(n))) fail(`${path.basename(f)}: the name must contain one of ${NAMES.join(", ")} (that's how the app finds it).`);
 }
 
-// A new secret key (sb_secret_...) goes in the apikey header only; a legacy service-role JWT goes in both headers.
-const headers = { apikey: key, "content-type": "application/gzip", "x-upsert": "false", ...(key.startsWith("sb_") ? {} : { authorization: `Bearer ${key}` }) };
+const headers = { apikey: key, authorization: `Bearer ${key}`, "content-type": "application/gzip", "x-upsert": "false" };
 const scrub = (s) => String(s).split(key).join("[key]").replace(/eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, "[key]");
 for (const f of files) {
   const name = NAMES.find((n) => path.basename(f).includes(n));

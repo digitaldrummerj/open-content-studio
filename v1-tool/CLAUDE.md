@@ -30,7 +30,8 @@ collects and loads their brand material into the brain, then builds everything w
 ## How it fits together
 
 - `app/` is a Next.js 15 app (`app/app/**` pages and routes, `app/lib/**` the logic). The server uses Supabase with the
-  secret key only; every table has row level security on and no policies.
+  legacy `service_role` key only (Storage refuses the newer `sb_secret_` keys); every table has row level security on
+  and no policies.
 - `app/lib/brand.ts` reads `app/brand/studio.json` (names, shows, handle, audience, booking offer, time zone, posting
   slots, palette). Nothing else hard-codes the brand.
 - Every Claude call goes through `app/lib/skill.ts` `run()` with the brain connected as an MCP server

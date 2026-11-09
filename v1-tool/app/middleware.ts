@@ -17,7 +17,8 @@ async function sha256(s: string) {
 async function lookup(token: string) {
   const url = clean(process.env.SUPABASE_URL), key = clean(process.env.SUPABASE_SERVICE_ROLE_KEY);
   if (!url || !key || !/^[\w-]{20,100}$/.test(token)) return null;
-  // New secret keys (sb_secret_...) go in apikey only; the legacy service_role JWT goes in both headers.
+  // The legacy service_role JWT (the key the setup asks for) goes in both headers. A newer sb_secret_ key goes in apikey
+  // only: the database takes it that way, so sign-in still works with one, but Storage refuses it (ACCESS.md).
   const headers: Record<string, string> = key.startsWith("sb_") ? { apikey: key } : { apikey: key, authorization: `Bearer ${key}` };
   const q = `${url}/rest/v1/studio_sessions?select=expires_at,studio_users(id,name,role,email,active)&token_hash=eq.${await sha256(token)}&limit=1`;
   const r = await fetch(q, { headers, cache: "no-store" }).catch(() => null);

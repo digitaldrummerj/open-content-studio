@@ -42,7 +42,7 @@ export function db() {
   const url = clean(process.env.SUPABASE_URL);
   const key = clean(process.env.SUPABASE_SERVICE_ROLE_KEY);
   if (!url || !key) throw new Error("Add SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in the Vercel project settings, then redeploy.");
-  if (isPublicKey(key)) throw new Error("SUPABASE_SERVICE_ROLE_KEY holds Supabase's public key. Use the secret key (sb_secret_... or the legacy service_role key), then redeploy.");
+  if (isPublicKey(key)) throw new Error("SUPABASE_SERVICE_ROLE_KEY holds Supabase's public key. Use the legacy service_role key (Project Settings > API Keys > Legacy API keys), then redeploy.");
   cached = createClient(url, key, { auth: { persistSession: false } });
   return cached;
 }

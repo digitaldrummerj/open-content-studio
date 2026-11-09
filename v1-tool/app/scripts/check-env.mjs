@@ -20,9 +20,16 @@ const twice = Object.keys(seen).filter((k) => seen[k] > 1);
 // a value still carrying the template's placeholder counts as not filled in
 const has = (k) => { const v = String(env[k] ?? "").trim(); return !!v && !/YOUR-PROJECT-REF|<[^>]*>/.test(v); };
 const scheduler = /metricool/i.test(env.SCHEDULER ?? "") ? "metricool" : /contentstudio/i.test(env.SCHEDULER ?? "") ? "contentstudio" : "export";
+// The legacy service_role JWT is the only key that works everywhere: Supabase Storage refuses the newer sb_secret_ keys
+// (400 "headers must have required property 'authorization'" without a bearer, 403 "Invalid Compact JWS" with one).
+const serviceKey = (v) => {
+  if (v.startsWith("sb_publishable_") || (/^eyJ/.test(v) && /"role"\s*:\s*"anon"/.test(Buffer.from(v.split(".")[1] ?? "", "base64url").toString()))) return "is the public key: use the legacy service_role key (Project Settings > API Keys > Legacy API keys)";
+  if (v.startsWith("sb_")) return "is a new sb_ key, which Supabase Storage refuses (uploads fail): use the legacy service_role key (Project Settings > API Keys > Legacy API keys)";
+  return true;
+};
 const checks = [
   ["SUPABASE_URL", true, (v) => /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(v) || "should look like https://<ref>.supabase.co"],
-  ["SUPABASE_SERVICE_ROLE_KEY", true, (v) => !(v.startsWith("sb_publishable_") || (/^eyJ/.test(v) && /"role"\s*:\s*"anon"/.test(Buffer.from(v.split(".")[1] ?? "", "base64url").toString()))) || "is the public key: use the secret key"],
+  ["SUPABASE_SERVICE_ROLE_KEY", true, serviceKey],
   ["ANTHROPIC_API_KEY", true, (v) => v.startsWith("sk-ant-") || "should start with sk-ant-"],
   ["BRAIN_MCP_URL", true, (v) => /^https:\/\//.test(v) || "should be an https address"],
   ["BRAIN_MCP_TOKEN", true, (v) => v.length >= 24 || "should be at least 24 characters"],

@@ -171,9 +171,9 @@ node engines/upload.mjs thumb-engine # uploads one
 archive has the engine's folder name on top, which is what the app's job script expects.
 
 `upload.mjs` needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, from the environment or from `app/.env.local`. It
-uploads to `studio-media/uploads/<unix-ms>-<name>.tgz`. A new secret key (`sb_secret_...`) goes in the `apikey` header
-only; a legacy service-role key goes in both headers. The key is never printed. You can also upload by hand in the
-Supabase dashboard under the same name.
+uploads to `studio-media/uploads/<unix-ms>-<name>.tgz`. The key has to be the legacy `service_role` key: Storage
+refuses the newer secret keys (`sb_secret_...`), so the script stops with a message when it finds one. The key is
+never printed. You can also upload by hand in the Supabase dashboard under the same name.
 
 The app always uses the newest upload, so the next job runs the new version. To roll back, delete the newest upload;
 the one before it takes over. `engines/dist/` is ignored by git: don't commit packed files.

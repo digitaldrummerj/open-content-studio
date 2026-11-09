@@ -171,7 +171,9 @@ Check: `brain-material/` holds their brief documents, their material, and a list
    episode file (for example 20 GB).
 5. **The app's keys.** `cp app/.env.example app/.env.local` (you can do this one: it's the template). They open
    `app/.env.local` in their editor and fill in `SUPABASE_URL` (Project Settings > API) and
-   `SUPABASE_SERVICE_ROLE_KEY` (Project Settings > API Keys: the **secret** key, `sb_secret_...`). Check with
+   `SUPABASE_SERVICE_ROLE_KEY` (Project Settings > API Keys > the **Legacy API keys** tab: the `service_role` key, a
+   long key starting `eyJ`). Not the newer secret key (`sb_secret_...`) the page shows first: Supabase Storage refuses
+   it, so footage and engine uploads fail, and the check below flags it. Check with
    `node app/scripts/check-env.mjs`: at this point only `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` need to show as
    set. The others are filled in later in this part and in Parts 4 and 5, so it still exits with MISSING; that's expected
    here.

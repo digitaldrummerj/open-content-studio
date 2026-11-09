@@ -25,6 +25,8 @@ if (existsSync(envFile)) for (const line of readFileSync(envFile, "utf8").split(
 }
 const url = (process.env.SUPABASE_URL ?? "").replace(/\s+/g, "").replace(/\/$/, "");
 const key = (process.env.SUPABASE_SERVICE_ROLE_KEY ?? "").replace(/\s+/g, "");
+// The legacy service_role JWT goes in both headers. A newer sb_secret_ key goes in apikey only: the database takes it
+// that way, but Storage refuses it, so photos and assets need the legacy key (upload() says so).
 const auth = { apikey: key, ...(key.startsWith("sb_") ? {} : { authorization: `Bearer ${key}` }) };
 
 const [cmd, file, ...rest] = process.argv.slice(2);
@@ -45,6 +47,7 @@ async function upsert(table, conflict, row) {
   return (await r.json())[0];
 }
 async function upload(local, dest) {
+  if (key.startsWith("sb_")) fail("Storage refuses the new sb_ keys. Put the legacy service_role key in SUPABASE_SERVICE_ROLE_KEY (Project Settings > API Keys > Legacy API keys).");
   const ext = path.extname(local).slice(1).toLowerCase();
   const r = await fetch(`${url}/storage/v1/object/brain-assets/${dest}`, { method: "POST", headers: { ...auth, "content-type": MIME[ext] ?? "application/octet-stream", "x-upsert": "true" }, body: readFileSync(local) });
   if (!r.ok) fail(`Storage said ${r.status} for ${path.basename(local)}: ${(await r.text()).slice(0, 300)}`);
